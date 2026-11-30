@@ -62,8 +62,12 @@ function scalar(value) {
   return value;
 }
 
-const listing = await get(`https://api.github.com/repos/${UPSTREAM.repo}/contents/${UPSTREAM.path}?ref=${UPSTREAM.branch}`);
-const files = listing.map(f => f.name).filter(n => n.endsWith('.yaml') && n !== 'removed.yaml');
+// The contents API lists at most 1000 files and the catalog is larger, so list the
+// folder through its git tree, which returns every entry.
+const tree = await get(`https://api.github.com/repos/${UPSTREAM.repo}/git/trees/${UPSTREAM.branch}:${UPSTREAM.path}`);
+if (tree.truncated) throw new Error('The catalog tree listing was truncated; refusing to publish a partial page.');
+const files = tree.tree.filter(f => f.type === 'blob').map(f => f.path).filter(n => n.endsWith('.yaml') && n !== 'removed.yaml');
+if (files.length < 1000) console.warn(`Only ${files.length} catalog files listed.`);
 const raw = [];
 for (let i = 0; i < files.length; i += 32) {
   raw.push(...await Promise.all(files.slice(i, i + 32).map(async f => ({ file: f, text: await get(`${RAW}/${f}`, false) }))));

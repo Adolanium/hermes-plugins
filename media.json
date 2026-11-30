@@ -59,5 +59,13 @@
   "hermes-threatmap": {
     "source": "https://raw.githubusercontent.com/Adolanium/hermes-threatmap/8ca6b210666b0e7a4b2b23bb224a8486d33edc26/assets/screenshot-overview.webp",
     "kind": "screenshot"
+  },
+  "hermes-horizon": {
+    "source": "https://raw.githubusercontent.com/Adolanium/hermes-horizon/eaff0f29463e776e8400bf171874aa7e8b55079c/media/shots/night.png",
+    "kind": "screenshot"
+  },
+  "hermes-nous": {
+    "source": "https://raw.githubusercontent.com/Adolanium/hermes-nous/0f0139f3e8c2022e958a8e19343454205ddc4da1/docs/assets/shots/hermes.webp",
+    "kind": "screenshot"
   }
 }

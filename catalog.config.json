@@ -61,11 +61,6 @@
       "setup": "https://github.com/Adolanium/Flymes#install",
       "summary": "An experiment: a simulated fruit fly connectome, built from real fly brain wiring, picks the agent's next tool call, with a live Desktop panel to watch it decide."
     },
-    "hermes-osint-map": {
-      "category": "Desktop",
-      "pending": "https://github.com/NousResearch/hermes-agent/pull/143880",
-      "summary": "A live OSINT globe for Hermes Desktop: earthquakes, disasters, aircraft, satellites, news incidents and official traffic cameras from public, keyless sources, with country dossiers, domain recon and briefings Hermes can write for you."
-    },
     "hermes-threatmap": {
       "category": "Desktop",
       "summary": "A dithered 3D globe of live cyberattacks inside Hermes Desktop, from Check Point's public threat map feed. Unofficial and for personal, non-commercial use; a demo mode runs without the live feed."
