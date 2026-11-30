@@ -7,6 +7,7 @@
 <meta name="description" content="{{COUNT}} community plugins for Hermes Agent, each reviewed and pinned in the Hermes plugin catalog. Install commands, source and catalog pages.">
 <meta property="og:title" content="Hermes plugins by Adolanium"><meta property="og:description" content="Desktop panels, agent tools, web backends and model providers for Hermes Agent, all in the official plugin catalog."><meta property="og:type" content="website"><meta property="og:url" content="https://adolanium.github.io/hermes-plugins/"><meta property="og:image" content="https://adolanium.github.io/hermes-plugins/assets/hero.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304003a'/%3E%3Crect x='6' y='6' width='52' height='52' fill='none' stroke='%23c9c8ff' stroke-width='3'/%3E%3Cpath d='M22 18v28m20-28v28M22 32h20' stroke='%23ffffff' stroke-width='6'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
 <style>
 :root{color-scheme:dark;--bg:#04003a;--bg-2:#0a0657;--bg-3:#120d6e;--ink:#f1f0ff;--muted:#aeacec;--faint:#9491dc;--line:rgba(201,200,255,.22);--line-2:rgba(201,200,255,.45);--accent:#c9c8ff;--serif:Georgia,'Times New Roman',serif;--mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace}
 *{box-sizing:border-box}
@@ -88,17 +89,28 @@ h1 em{font-style:italic;color:var(--accent)}
 h2{font:normal 29px/1.15 var(--serif);letter-spacing:-.02em;margin:14px 0 8px}
 h2 a{text-decoration:none}
 h2 a:hover{text-decoration:underline}
-.summary{margin:0;color:var(--muted);font-size:14px}
+.summary{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+/* With JS, every summary takes the same five lines, so titles, commands and links line up across a row;
+   a longer one ends in a More toggle that opens it as a scrolling box. Without JS it reads in full. */
+.js .summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden;height:8em}
+.js .summary.open{display:block;-webkit-line-clamp:none;line-clamp:none;height:auto;max-height:16em;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior:contain}
+.more{align-self:flex-start;margin:6px 0 0;padding:4px 0;min-height:28px;background:none;border:0;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);cursor:pointer}
+.more::after{content:' \25BE'}
+.more[aria-expanded=true]::after{content:' \25B4'}
+.more:hover{color:var(--ink);text-decoration:underline}
+/* A summary that fits keeps the toggle's space, so every card in a row lines up. */
+.more.idle{visibility:hidden;pointer-events:none}
 .env{margin:12px 0 0;font-size:12px;color:var(--muted)}
 .env code{color:var(--ink);font-family:var(--mono)}
-.command{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 10px 10px 12px;background:var(--bg-2);border:1px solid var(--line)}
+.command{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 10px 10px 12px;background:var(--bg-2);border:1px solid var(--line);min-height:calc(4 * 12.5px * 1.7 + 22px)}
+/* Room for four command lines in every card, so a short plugin name doesn't pull the rows below out of line. */
 .command code{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:break-word;font:12.5px/1.7 var(--mono);color:var(--ink)}
 .command .nb{white-space:nowrap}
 .copy{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--accent);border:0;padding:7px 10px;cursor:pointer;min-height:32px}
 .copy:hover{background:var(--ink)}
 details{margin-top:12px;font-size:12px;color:var(--muted)}
 summary{cursor:pointer;width:fit-content;color:var(--accent);letter-spacing:.04em}
-details p{margin:8px 0 0;line-height:1.6}
+details p{margin:8px 0 0;line-height:1.6;max-height:14em;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;overscroll-behavior:contain}
 .entry-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:auto 0 0;padding-top:16px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .entry-links a{color:var(--accent);text-decoration:none}
 .entry-links a::after{content:' \2197'}
@@ -225,6 +237,9 @@ if(viewer&&viewer.showModal){
   viewer.addEventListener('keydown',event=>{if(items.length>1&&event.key==='ArrowLeft')show(index-1);if(items.length>1&&event.key==='ArrowRight')show(index+1)});
   viewer.addEventListener('close',()=>{if(!viewer.open)stage.querySelector('img,video')?.remove()});
 }
+// Summaries past five lines get a More toggle; recheck on resize, since the clamp depends on width.
+function clampSummaries(){for(const p of document.querySelectorAll('.summary')){let b=p.nextElementSibling?.classList.contains('more')?p.nextElementSibling:null;if(!b){b=document.createElement('button');b.type='button';b.className='more';b.textContent='More';b.setAttribute('aria-controls',p.id);b.addEventListener('click',()=>{const open=p.classList.toggle('open');b.setAttribute('aria-expanded',String(open));b.textContent=open?'Less':'More';if(!open)p.scrollTop=0});p.after(b)}if(p.classList.contains('open'))continue;const over=p.scrollHeight>p.clientHeight+2;b.classList.toggle('idle',!over);b.tabIndex=over?0:-1;if(over){b.removeAttribute('aria-hidden');b.setAttribute('aria-expanded','false')}else{b.setAttribute('aria-hidden','true');b.removeAttribute('aria-expanded')}}}
+clampSummaries();let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(clampSummaries,150)});
 let timer;document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const n=document.querySelector('#status');try{await navigator.clipboard.writeText(b.dataset.command);n.textContent='Install commands copied.'}catch{n.textContent='Could not copy. Select the commands and copy them manually.'}n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,4000)}));
 </script>
 </body>

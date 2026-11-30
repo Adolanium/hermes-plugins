@@ -176,9 +176,9 @@ const card = (e, i) => `<article class="entry${e.listing === 'catalog' ? '' : ' 
   <div class="entry-body">
     <p class="entry-meta"><span>${escape(e.category)}</span>${e.version ? `<span>v${escape(e.version)}</span>` : ''}${e.sha ? `<span class="sha" title="Pinned commit">@${escape(e.sha.slice(0, 8))}</span>` : ''}${listingLabel[e.listing] ? `<span class="listing">${listingLabel[e.listing]}</span>` : ''}</p>
     <h2><a href="${escape(e.repo)}">${escape(e.title)}</a></h2>
-    <p class="summary">${escape(e.summary)}</p>
-    ${e.env.length ? `<p class="env">Needs ${e.env.map(v => `<code>${escape(v)}</code>`).join(' ')}</p>` : ''}
+    <p class="summary" id="${escape(e.name)}-summary">${escape(e.summary)}</p>
     ${e.install ? `<div class="command"><code>${escape(e.install).replace(/\S+/g, word => `<span class="nb">${word.replaceAll('/', '/<wbr>')}</span>`)}</code><button type="button" class="copy" data-command="${escape(e.install)}" aria-label="Copy install commands for ${escape(e.title)}">Copy</button></div>` : `<p class="setup">Needs a few setup steps first. <a href="${escape(e.setup)}">Read the setup guide</a>.</p>`}
+    ${e.env.length ? `<p class="env">Needs ${e.env.map(v => `<code>${escape(v)}</code>`).join(' ')}</p>` : ''}
     ${e.listing === 'catalog' ? '' : `<p class="unreviewed">${e.install ? 'Installs from GitHub at the latest commit. ' : ''}Not reviewed by Hermes maintainers.</p>`}
     ${e.disclosure ? `<details><summary>What it touches</summary><p>${escape(e.disclosure)}</p></details>` : ''}
     <p class="entry-links">${e.docs ? `<a href="${escape(e.docs)}">Catalog page</a>` : ''}${e.pending ? `<a href="${escape(e.pending)}">Catalog PR</a>` : ''}${e.website ? `<a href="${escape(e.website)}">Website</a>` : ''}<a href="${escape(e.repo)}#readme">Source</a>${e.media.length ? `<a class="view" href="${escape(e.media[0].src)}" data-media="${escape(JSON.stringify(e.media))}" data-title="${escape(e.title)}">${e.media.some(m => m.demo) ? 'Demo' : e.media.length > 1 ? `Screenshots (${e.media.length})` : 'Screenshot'}</a>` : ''}</p>
